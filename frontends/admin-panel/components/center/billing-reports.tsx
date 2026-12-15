@@ -4,6 +4,7 @@ import { apiFetch } from '@/lib/auth-client';
 import { Card } from '@/components/ui/card';
 import { MoreReports } from './billing-more-reports';
 import { ReportLists } from './billing-report-lists';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 interface Overview {
@@ -32,7 +33,7 @@ export function Reports({ text, fail }: { text: C; fail: (e: unknown) => void })
   const [o, setO] = useState<Overview | null>(null);
   useEffect(() => { void apiFetch<Overview>('/billing/reports/overview').then(setO).catch(fail); }, [fail]);
 
-  if (!o) return <p className="mt-4 text-sm text-muted">{text.common.loading}</p>;
+  if (!o) return <SkeletonBlock label={text.common.loading} rows={4} className="mt-4" />;
   const t = o.totals;
   const max = Math.max(1, ...o.monthly.flatMap((m) => [Number(m.invoiced), Number(m.collected)]));
   const methodMax = Math.max(1, ...o.by_method.map((m) => Number(m.amount)));

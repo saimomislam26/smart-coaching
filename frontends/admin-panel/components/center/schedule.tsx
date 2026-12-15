@@ -9,6 +9,7 @@ import { errorText, input, type Paged } from './common';
 import { PickSelect } from './pick-select';
 import { AttendanceSheet } from './attendance';
 import { Icon, IconChip } from '@/components/ui/icon';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 interface Opt { id: string; name: string; code?: string }
@@ -85,7 +86,7 @@ export function SchedulePage({ text }: { text: C }) {
         <PickSelect id="cal-teacher" label={t.teacher} path="/teachers?status=active" value={teacher} onChange={(id) => setTeacher(id)} empty={`${t.teacher}: ${text.common.all}`} searchLabel={text.common.pg.pick} />
       </div>
 
-      {!cal && !error && <Card className="mt-4 text-sm text-muted">{text.common.loading}</Card>}
+      {!cal && !error && <SkeletonBlock label={text.common.loading} rows={5} className="mt-4" />}
       {cal && (
         <div className={`mt-4 grid gap-2 ${view === 'day' ? 'grid-cols-1' : view === 'week' ? 'sm:grid-cols-2 lg:grid-cols-7' : 'sm:grid-cols-4 lg:grid-cols-7'}`}>
           {days.map((d) => {
@@ -175,7 +176,7 @@ function SessionPanel({ text, id, onClose, onChanged, onSwitch }: { text: C; id:
     try { await fn(); setOk(msg); setSugg(null); await load(); onChanged(msg); } catch (e) { setError(errorText(text.errors, e)); } finally { setBusy(false); }
   }
   const overlay = 'fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-black/50 p-3 sm:p-6';
-  if (!s) return <div className={overlay} role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-sm shadow-2xl">{error ? <Alert>{error}</Alert> : text.common.loading}</div></div>;
+  if (!s) return <div className={overlay} role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-sm shadow-2xl">{error ? <Alert>{error}</Alert> : <SkeletonBlock label={text.common.loading} rows={4} />}</div></div>;
   const panel = 'rounded-2xl border border-line bg-surface-2/40 p-4';
   const tone = s.status === 'completed' ? 'success' : s.status === 'cancelled' ? 'danger' : s.status === 'rescheduled' ? 'warn' : 'accent';
   const live = s.status === 'scheduled';

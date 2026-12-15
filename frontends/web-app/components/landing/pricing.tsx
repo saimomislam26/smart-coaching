@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
+import { SkeletonPlans } from '@/components/ui/skeleton';
 import { API } from '@/lib/auth-client';
 import type { Landing } from '@/lib/landing';
 
@@ -12,7 +13,7 @@ export function Pricing({ t, bn }: { t: Landing['pricing']; bn: boolean }) {
   useEffect(() => { fetch(`${API}/api/v1/plans`).then((r) => r.json()).then((r: { data: Plan[] }) => setPlans(r.data)).catch(() => setFailed(true)); }, []);
   const lim = (v: number | null | undefined) => (v == null ? t.unlimited : String(v));
   if (failed) return <p className="mt-8 text-sm text-muted">{t.failed}</p>;
-  if (!plans) return <p className="mt-8 text-sm text-muted" aria-live="polite">{t.loading}</p>;
+  if (!plans) return <SkeletonPlans label={t.loading} />;
   const star = plans.find((p) => p.code === 'standard')?.code;
   return (
     <>

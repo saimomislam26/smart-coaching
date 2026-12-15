@@ -12,6 +12,7 @@ import { BulkBar, ImportPanel, saveFile } from './bulk';
 import { PhotoField } from './photo';
 import { RowMenu } from '@/components/ui/row-menu';
 import { Icon, IconChip, type IconName } from '@/components/ui/icon';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 interface Opt { id: string; name: string }
@@ -112,7 +113,7 @@ function StudentPanel({ text, id, reload, onClose, onEdit }: { text: C; id: stri
     setBusy(true); setError(''); setOk('');
     try { await fn(); setOk(done); await load(); reload(); return true; } catch (e) { setError(errorText(text.errors, e)); return false; } finally { setBusy(false); }
   }
-  if (!s) return <Card className="mt-6">{error ? <Alert>{error}</Alert> : text.common.loading}</Card>;
+  if (!s) return error ? <Card className="mt-6"><Alert>{error}</Alert></Card> : <SkeletonBlock label={text.common.loading} rows={5} className="mt-6" />;
   const f = text.pe.students.form; const f0 = f;
   return (
     <Card className="form-card mt-6">

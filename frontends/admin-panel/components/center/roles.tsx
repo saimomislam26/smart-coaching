@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { can, errorText } from './common';
 import { IconChip } from '@/components/ui/icon';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 export interface Role { id: string; key: string; name: string; description: string | null; is_system: boolean; permission_keys: string[]; user_count: number }
@@ -129,7 +130,7 @@ export function RolesPage({ text }: { text: C }) {
       )}
 
       <div className="mt-6 grid gap-3">
-        {!roles && !error && <p className="text-sm text-muted">{text.common.loading}</p>}
+        {!roles && !error && <SkeletonBlock label={text.common.loading} rows={4} />}
         {roles?.map((role) => (
           <Card key={role.id} className="p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">

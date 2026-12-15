@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { errorText, input, type Paged } from './common';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 interface Day { is_open: boolean; open_time: string; close_time: string }
@@ -56,7 +57,7 @@ export function OperatingDays({ text }: { text: C }) {
           )}
         </div>
         {branch && inherited && <p className="text-sm text-muted">{t.inherited}</p>}
-        {!days ? <p className="text-sm text-muted">{text.common.loading}</p> : (
+        {!days ? <SkeletonBlock label={text.common.loading} rows={4} /> : (
           <ul className="grid gap-2">
             {WEEK_ORDER.map((d) => (
               <li key={d} className="grid grid-cols-[minmax(0,7rem)_auto_1fr] items-center gap-3 rounded-xl border border-line px-3 py-2 text-sm sm:grid-cols-[8rem_auto_1fr]">

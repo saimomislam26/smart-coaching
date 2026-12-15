@@ -8,6 +8,7 @@ import { Avatar, Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { errorText, input } from './common';
 import { IconChip } from '@/components/ui/icon';
+import { SkeletonRows } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 interface Branch { id: string; name: string; code: string; phone: string | null; is_main: boolean; is_active: boolean }
@@ -107,7 +108,7 @@ export function BranchesPage({ text }: { text: C }) {
               </tr>
             ))}
             {rows && rows.length === 0 && <tr><td className="px-5 py-10 text-center text-muted">{text.common.none}</td></tr>}
-            {!rows && !error && <tr><td className="px-5 py-10 text-center text-muted">{text.common.loading}</td></tr>}
+            {!rows && !error && <SkeletonRows label={text.common.loading} />}
           </tbody>
         </table>
       </Card>

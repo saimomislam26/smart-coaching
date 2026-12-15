@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, Card } from '@/components/ui/card';
 import { StatusBadge } from './status-badge';
 import { date, dateTime, daysLeft, toLocalInput, type CenterDetailData } from './types';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type P = typeof import('@/lib/i18n').dictionaries.en.p;
 type Action = 'approve' | 'suspend' | 'reactivate';
@@ -51,7 +52,7 @@ export function CenterDetail({ id, text }: { id: string; text: P }) {
 
   if (!c) {
     return (<><Link href="/platform/centers" className="text-sm text-accent hover:underline">← {d.back}</Link>
-      {error ? <p role="alert" className="mt-4 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p> : <p className="mt-4 text-sm text-muted">{text.loading}</p>}</>);
+      {error ? <p role="alert" className="mt-4 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p> : <SkeletonBlock label={text.loading} rows={6} className="mt-4" />}</>);
   }
 
   const left = daysLeft(c.plan_expires_at);

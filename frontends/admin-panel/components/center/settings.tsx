@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { errorText, input } from './common';
 import { IconChip } from '@/components/ui/icon';
 import { OperatingDays } from './operating-days';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 type Json = Record<string, unknown>;
@@ -155,7 +156,7 @@ export function SettingsPage({ text }: { text: C }) {
       <div className="page-head"><div><h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight"><IconChip name="settings" />{text.settings.title}</h1>
       <p className="mt-1 text-sm text-muted">{text.settings.intro}</p></div></div>
       {error && <Alert>{error}</Alert>}
-      {!rows && !error && <p className="mt-4 text-sm text-muted">{text.common.loading}</p>}
+      {!rows && !error && <SkeletonBlock label={text.common.loading} rows={5} className="mt-4" />}
       <nav aria-label={text.settings.title} className="sticky top-0 z-10 -mx-1 mt-4 flex gap-1.5 overflow-x-auto bg-bg/90 px-1 py-2 backdrop-blur" id="settings-nav">
         {[['od', text.settings.od.title], ...ORDER.map((k) => [k, text.settings.sections[k]])].map(([k, label]) => (
           <button key={k} type="button" onClick={() => document.getElementById('set-' + k)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="h-8 shrink-0 rounded-full border border-line bg-surface px-3 text-xs font-medium text-muted hover:border-accent hover:text-fg">{label}</button>

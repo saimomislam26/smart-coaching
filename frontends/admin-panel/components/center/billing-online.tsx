@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { confirmAction } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { input } from './common';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 type Act = (fn: () => Promise<string>) => Promise<boolean>;
@@ -20,7 +21,7 @@ export function OnlinePayment({ text, act, busy, fail }: { text: C; act: Act; bu
   const [problem, setProblem] = useState('');
   const show = useCallback((r: Gateway) => { setG(r); setForm({ store_id: r.store_id, store_password: '', mode: r.mode, enabled: r.configured && r.test_ok !== false ? r.enabled : true }); }, []);   // a failed test must not untick the box
   useEffect(() => { void apiFetch<Gateway>('/billing/gateway').then(show).catch(fail); }, [show, fail]);
-  if (!g) return <Card className="mt-4 text-sm text-muted">{text.common.loading}</Card>;
+  if (!g) return <SkeletonBlock label={text.common.loading} className="mt-4" />;
 
   async function save(e: React.FormEvent) {
     e.preventDefault(); setProblem('');

@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/platform/status-badge';
 import { ImageUpload } from './image-upload';
 import { errorText } from './common';
 import { IconChip } from '@/components/ui/icon';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 interface Tenant {
@@ -63,7 +64,7 @@ export function ProfilePage({ text }: { text: C }) {
     } catch (err) { setError(errorText(text.errors, err)); } finally { setBusy(false); }
   }
 
-  if (!t) return (<><div className="page-head"><h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight"><IconChip name="building" />{p.title}</h1></div>{error ? <Alert>{error}</Alert> : <p className="mt-4 text-sm text-muted">{text.common.loading}</p>}</>);
+  if (!t) return (<><div className="page-head"><h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight"><IconChip name="building" />{p.title}</h1></div>{error ? <Alert>{error}</Alert> : <SkeletonBlock label={text.common.loading} rows={6} className="mt-4" />}</>);
 
   return (
     <>

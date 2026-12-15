@@ -5,6 +5,7 @@ import { ApiError, apiFetch } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
 import { type CenterRow } from './types';
 import { slot } from './charts';
+import { SkeletonBlock } from '../ui/skeleton';
 
 export type P = typeof import('@/lib/i18n').dictionaries.en.p;
 interface KV { k: string; n: number; amt?: number }
@@ -63,7 +64,7 @@ export function AnalyticsPage({ text, title, icon, showMonths = true, children }
         </div>
       </div>
       {error && <p role="alert" className="mt-4 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{error} <button onClick={load} className="underline">{text.retry}</button></p>}
-      {!data && !error && <p className="mt-6 text-sm text-muted">{a.loading}</p>}
+      {!data && !error && <SkeletonBlock label={a.loading} rows={5} className="mt-6" />}
       {ctx && <div className={busy ? 'opacity-60 transition-opacity' : 'transition-opacity'}>{children(ctx)}</div>}
     </div>
   );
