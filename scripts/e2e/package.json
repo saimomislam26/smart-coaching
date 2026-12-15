@@ -1,0 +1,7 @@
+{
+  "name": "sc-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser tests for the real screens (run against the Docker stack). Not part of CI yet.",
+  "devDependencies": { "playwright-core": "^1.50.0" }
+}

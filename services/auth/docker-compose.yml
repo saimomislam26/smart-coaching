@@ -1,0 +1,44 @@
+# auth: its own infrastructure. Start: docker compose up -d   (add --profile app to run the service itself in Docker)
+name: sc-auth
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: auth
+    ports: ["5441:5432"]
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d auth"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    ports: ["6391:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    profiles: ["app"]
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://auth_app:auth_dev_pw@db:5432/auth
+      REDIS_URL: redis://redis:6379
+      LOG_DIR: /app/logs
+      CORE_URL: http://host.docker.internal:4102
+      EVENT_SUBSCRIPTIONS: '[{"pattern":"auth.otp.*","url":"http://host.docker.internal:4104/internal/events","secret":"dev-auth-to-notify"}]'
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["4101:4101"]
+    volumes: ["./logs:/app/logs", "keys:/app/.keys"]   # keys volume keeps the dev JWT key stable across restarts
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  dbdata:
+  keys:

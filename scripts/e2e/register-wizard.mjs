@@ -1,0 +1,77 @@
+// Browser test of the website registration wizard at phone width (validation, back, duplicate code, success, Bangla). Creates a throw-away solo tutor. See README.md.
+import { chromium } from 'playwright-core';
+const results = [];
+const check = (n, ok, x = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${ok ? '' : '  ← ' + x}`); };
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 420, height: 900 } });   // phone width on purpose
+const page = await ctx.newPage();
+let sent = null; page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/tenants/register') && !sent) sent = r.postData(); });
+const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+const has = (t, ms = 6000) => page.getByText(t, { exact: false }).first().waitFor({ timeout: ms }).then(() => true).catch(() => false);
+const sfx = Date.now().toString(36).slice(-6);
+const phone = `0176${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`;
+try {
+  await page.goto('http://localhost:3200/register');
+  check('starts on step 1 of 5', await has('Step 1 of 5'));
+  await page.getByText('Solo tutor', { exact: true }).click();
+  await page.click('button:has-text("Next")');
+  check('step 2 appears', await has('Step 2 of 5'));
+  await page.fill('#name', 'A');
+  await page.click('button:has-text("Next")');
+  check('too-short name is stopped with a clear message', await has('Enter the center / tutor name'));
+  await page.fill('#name', `Wizard Tutor ${sfx}`);
+  check('center code preview is built from the name', await has(`wizard-tutor-${sfx}`));
+  await page.fill('#slug', 'x');
+  await page.click('button:has-text("Next")');
+  check('bad center code is stopped', await has('Center code: 3–40'));
+  await page.fill('#slug', '');
+  await page.fill('#district', 'Dhaka');
+  await page.click('button:has-text("Next")');
+  check('step 3 appears', await has('Step 3 of 5'));
+  check('solo tutor is NOT offered "Multiple branches"', !(await page.getByText('Multiple branches').first().isVisible().catch(() => false)));
+  await page.getByText('Online classes').click(); await page.locator('label', { hasText: 'Bangla' }).first().click(); await page.getByText('NCTB').click();
+  check('the optional starter structure is offered', await has('Set up Class 1–12 for me'));
+  await page.getByText('Set up Class 1–12 for me').click();
+  await page.click('button:has-text("Next")');
+  check('plan step appears with the plans from the API (free trial first)', (await has('Step 4 of 5')) && (await has('Free trial')) && (await has('Premium')));
+  check('the free trial is preselected and shows no payment note', (await page.getByText('Demo payment').count()) === 0);
+  await page.locator('label', { hasText: 'Premium' }).click();
+  check('each plan shows its numbers and what it includes', (await has('100 students')) && (await has('Unlimited students')) && (await has('CSV export')) && (await has('Priority support')) && (await has('solo tutors and small centers')));
+  check('choosing a paid plan says the payment is only simulated for now', await has('Demo payment'));
+  await page.click('button:has-text("Back")');
+  check('Back keeps what was typed', (await page.getByText('Step 3 of 5').first().isVisible()));
+  await page.click('button:has-text("Back")');
+  check('…all the way back', (await page.inputValue('#name')) === `Wizard Tutor ${sfx}`);
+  await page.click('button:has-text("Next")'); await page.click('button:has-text("Next")'); await page.click('button:has-text("Next")');
+  check('account step appears (5 of 5) and the review shows the chosen plan', (await has('Step 5 of 5')) && (await has('Premium')));
+  await page.fill('#owner', 'Test Tutor'); await page.fill('#email', `tutor${sfx}@example.test`); await page.fill('#phone', '12345'); await page.fill('#pw', 'short');
+  await page.click('button:has-text("Create center")');
+  check('bad phone is stopped', await has('valid mobile number'));
+  await page.fill('#phone', phone); await page.fill('#email', '');
+  await page.click('button:has-text("Create center")');
+  check('a missing email is stopped (codes and notices go there)', await has('valid email address'));
+  await page.fill('#email', `tutor${sfx}@example.test`);
+  await page.click('button:has-text("Create center")');
+  check('weak password is stopped', await has('at least 8 characters'));
+  await page.fill('#pw', 'Tutor12345');
+  await page.click('button:has-text("Create center")');
+  check('registration succeeds, shows the center code, the plan and its end date', (await has('Your center is ready')) && (await has(`wizard-tutor-${sfx}`)) && (await has('ends on')));
+  check('ticking the starter structure sends starter_template to the API', /"starter_template":"nctb"/.test(sent ?? ''), sent ?? '');
+  // second registration with the same name → duplicate code must send the user back to step 2
+  await page.goto('http://localhost:3200/register');
+  await page.getByText('Solo tutor', { exact: true }).click(); await page.click('button:has-text("Next")');
+  await page.fill('#name', `Wizard Tutor ${sfx}`); await page.click('button:has-text("Next")'); await page.click('button:has-text("Next")'); await page.click('button:has-text("Next")');
+  await page.fill('#owner', 'Other Person'); await page.fill('#phone', `0177${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`); await page.fill('#email', `other${sfx}@example.test`); await page.fill('#pw', 'Tutor12345');
+  await page.click('button:has-text("Create center")');
+  check('duplicate center code → friendly message AND jumps back to the center step', (await has('already taken')) && (await has('Step 2 of 5')));
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  check('no horizontal scroll at phone width', sw);
+  await page.screenshot({ path: 'shot-wizard.png', fullPage: true });
+  // Bangla
+  await page.click('button[aria-label="Switch language"]'); await page.waitForTimeout(700);
+  check('Bangla wizard is translated', await has('ধাপ'));
+} catch (e) { check('script ran to the end', false, String(e).slice(0, 300)); await page.screenshot({ path: 'shot-wizard-fail.png', fullPage: true }).catch(() => {}); }
+await browser.close();
+console.log('page errors:', errors.length ? errors : 'none');
+console.log(`${results.filter(Boolean).length}/${results.length} passed`);
+process.exit(results.every(Boolean) ? 0 : 1);

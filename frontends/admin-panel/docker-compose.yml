@@ -1,0 +1,13 @@
+# admin-panel — independent project (no database; talks only to the API gateway)
+name: sc-admin-panel
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Baked into the browser bundle at build time; the BROWSER calls this URL (host-published gateway port).
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:4100}
+    image: sc-admin-panel:dev
+    ports:
+      - "3100:3100"
+    restart: unless-stopped

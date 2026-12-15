@@ -1,0 +1,31 @@
+// Video 5: staff accounts and roles — the owner creates a role, and the academic coordinator / receptionist see only their part.
+import { launch, scene, adminLogin, soft, sleep } from './lib.mjs';
+const b = await launch();
+await scene(b, '05-staff-and-roles', async (v) => {
+  const p = v.page;
+  await v.card('Staff and permissions', 'Who can see and do what', 3000);
+  await adminLogin(v, '01800000001');
+  await v.menu('Users');
+  await v.say('Users: every sign-in of the center — staff, teachers, students and guardians.', 3800);
+  await v.say('Add a staff member with a name and email, choose their role, and an invitation code is sent.', 4600);
+  await v.menu('Roles');
+  await v.say('Roles decide what a person can do. Accounts manager, Academic coordinator and Receptionist come ready-made.', 5000);
+  await v.say('You can also make your own role and tick exactly the permissions it needs.', 3800);
+  await soft(async () => { await v.click(p.getByText(/Receptionist/).first()); await sleep(1200); });
+  await v.say('For example the Receptionist can add students and handle admissions, but cannot touch money.', 4400);
+  await soft(async () => { await p.getByRole('button', { name: /Sign out/ }).first().click(); await sleep(1500); });
+  await v.card('The academic coordinator’s view', '', 2200);
+  await adminLogin(v, 'academic@smart-demo.example.test');
+  await v.say('The academic coordinator sees classes, schedule, attendance and admissions — and no money pages.', 5000);
+  await soft(async () => { await v.menu('Enrollments'); });
+  await v.say('Enrollments: approve or reject admission requests and move students between batches.', 4200);
+  await soft(async () => { await p.getByRole('button', { name: /Sign out/ }).first().click(); await sleep(1500); });
+  await v.card('The receptionist’s view', '', 2200);
+  await adminLogin(v, 'reception@smart-demo.example.test');
+  await v.say('The receptionist sees students, enrollments and guardians — enough for the front desk.', 4400);
+  await soft(async () => { await v.menu('Students'); });
+  await v.say('Search by name, phone or student ID. Open a student to see guardians, batches and status.', 4600);
+  await soft(async () => { await v.click(p.locator('tr').nth(1)); await sleep(1500); });
+  await v.say('Import many students at once from a spreadsheet when a new session starts.', 3800);
+});
+await b.close();

@@ -1,0 +1,35 @@
+// Video 4: fees, invoices, taking and checking payments, discounts, refunds and money reports.
+import { launch, scene, adminLogin, soft, sleep } from './lib.mjs';
+const b = await launch();
+await scene(b, '04-fees-invoices-payments', async (v) => {
+  const p = v.page;
+  await v.card('Accounts — fees and money', 'Fee plans, invoices, payments, discounts, refunds, reports', 3200);
+  await adminLogin(v, 'accounts@smart-demo.example.test');
+  await v.say('The accounts manager sees only the money pages. The menu is shorter on purpose.', 3800);
+  await v.menu('Fees');
+  await v.say('Fee plans: “Monthly tuition ৳1500” with a late fee, and a one-time admission fee.', 4200);
+  await v.say('A plan can have different prices per batch or per student, and installments.', 3600);
+  await v.menu('Invoices & payments');
+  await v.say('Everything about money is on one page, in tabs.', 2800);
+  await soft(async () => { await v.click(p.getByRole('tab', { name: 'Where to pay' })); });
+  await v.say('“Where to pay”: the bKash / Nagad / Rocket numbers and the bank account that families see.', 4200);
+  await soft(async () => { await v.click(p.getByRole('tab', { name: 'Who pays' })); });
+  await v.say('“Who pays”: put a fee plan on a batch — every approved student is charged, and later joiners automatically.', 4800);
+  await soft(async () => { await v.click(p.getByRole('tab', { name: 'Invoices' })); });
+  await v.say('Invoices: pick the month and press “Create invoices”. Running it twice never double-bills.', 4800);
+  await soft(async () => { await v.type('#bill-period', '2027-01'); await v.click(p.getByRole('button', { name: 'Create invoices' })); await sleep(1500); });
+  await v.say('Open an invoice to see exactly how the amount was made: price, discount, late fee.', 4200);
+  await soft(async () => { await v.click(p.getByRole('button', { name: 'Take payment' }).first()); });
+  await v.say('A parent pays cash at the desk: type the amount, choose “cash”, save. A receipt is created.', 4800);
+  await soft(async () => { await v.type('#pay-amount', '500'); await v.click(p.getByRole('button', { name: 'Save payment' })); await sleep(1500); });
+  await soft(async () => { await v.click(p.getByRole('button', { name: 'Close' }).first()); });
+  await soft(async () => { await v.click(p.getByRole('tab', { name: /To check/ })); });
+  await v.say('“To check”: payments families reported by bKash, with the transaction ID. Approve after you see the money.', 5200);
+  await soft(async () => { await v.click(p.getByRole('button', { name: 'Approve' }).first()); await sleep(1500); });
+  await soft(async () => { await v.click(p.getByRole('tab', { name: 'Discounts' })); });
+  await v.say('Discounts: sibling, merit, promo codes. Give one to a student and the next invoice is lower.', 4600);
+  await soft(async () => { await v.click(p.getByRole('tab', { name: 'Reports' })); });
+  await v.say('Reports: who owes what, the money received, revenue by month and the cash drawer for the day.', 5000);
+  await v.say('Every report downloads as CSV or Excel. Every action is written to the audit log.', 4000);
+});
+await b.close();

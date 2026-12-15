@@ -1,0 +1,7 @@
+# M6-11 Promo codes and discount dates
+
+- Billing > Discounts: kind **Promo code** with a code (3–20 letters, digits, hyphens; not case-sensitive; unique among live discounts) and an optional limit on how many students may use it; every discount can now also have "valid from / until" dates (the engine already honoured them).
+- A family enters the code on its fees page (a box above the invoices; a guardian with several children picks the child), or staff enter it for a student. It lowers invoices made from then on, once per student; the discount is added to the student like a given one and shows in the discount's student list.
+- Checks (billing, in one transaction): the student is the family's own, the code exists and is switched on, today is inside its dates, this student has not used it, it is not used up (the discount row is locked while counting, so two at once cannot pass the limit). A wrong code and a child that is not yours give the same answer so codes cannot be probed; the routes have the strict rate limit (10 a minute) at the gateway.
+- Migration 0009 (`max_uses`, unique code), `redeemPromo` in `setup.service.ts`, `GET /billing/me/fees` now lists the family's children, screens `billing-extras.tsx` and `fees-panel.tsx`. Tests: 4 in `test/collect.test.ts`; browser: `scripts/e2e/promo.mjs` (a code from another center is refused in plain words; acceptance, expiry and limits are in the billing tests).
+- Not yet: a preview of what a student would pay, promo codes at sign-up/admission, and promo codes for one specific batch or fee plan.

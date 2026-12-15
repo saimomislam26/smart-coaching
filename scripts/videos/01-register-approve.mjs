@@ -1,0 +1,60 @@
+// Video 1: a new center owner registers on the website → the platform team approves → the owner signs in the first time.
+// Creates a fresh center (code vid-<random>) each run, so it can be repeated. Used by the user guide.
+import { launch, scene, adminLogin, ADMIN, WEB, PW, api, sleep } from './lib.mjs';
+const rnd = Math.random().toString(36).slice(2, 6); const slug = `vid-${rnd}`;
+const phone = `0175${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`;
+export const created = { slug, phone };
+const b = await launch();
+await scene(b, '01-register-and-approve', async (v) => {
+  const p = v.page;
+  await v.card('Smart Coaching', 'Start your own coaching center in minutes', 3000);
+  await v.go(WEB);
+  await v.say('This is the public website. Anyone can look around before signing up.');
+  await v.click(p.getByRole('link', { name: /Features/ }).first());
+  await v.say('Features lists everything the product does, in plain words.', 2600);
+  await v.go(`${WEB}/register`);
+  await v.say('Step 1 of 5 — who are you? Choose a coaching center, a school or a solo tutor.');
+  await v.click(p.getByText('Coaching center', { exact: true }).first());
+  await v.click('button:has-text("Next")');
+  await v.say('Step 2 — the name and place. The center code is built from the name; students use it to find you.');
+  await v.type('#name', `Video Academy ${rnd}`);
+  await v.type('#slug', slug);
+  await v.type('#district', 'Dhaka');
+  await v.click('button:has-text("Next")');
+  await v.say('Step 3 — how you teach: class-based batches, online classes, medium and curriculum.');
+  await v.click(p.getByText('Class-based batches').first().or(p.getByText('Online classes').first()));
+  await v.click(p.locator('label', { hasText: 'Bangla' }).first());
+  await v.click(p.getByText('NCTB').first());
+  await v.say('Tick this box and Class 1–12 is created for you, so you do not start from an empty page.', 3600);
+  await v.click(p.getByText('Set up Class 1–12 for me'));
+  await v.click('button:has-text("Next")');
+  await v.say('Step 4 — pick a plan. Every plan starts with a free trial; paid plans can be chosen later.', 4200);
+  await v.click('button:has-text("Next")');
+  await v.say('Step 5 — your owner account: name, email, mobile number and a password.');
+  await v.type('#owner', 'Karim Owner'); await v.type('#email', `owner@${slug}.example.test`); await v.type('#phone', phone); await v.type('#pw', PW);
+  await v.click('button:has-text("Create center")');
+  await v.has('Your center is ready');
+  await v.say('Done. The center is created and waits for the platform team to approve it.', 4200);
+
+  await v.card('Platform team', 'Approving a new center', 2600);
+  await v.go(`${ADMIN}/login`);
+  await v.say('The Smart Coaching team signs in to the platform area.', 2400);
+  await v.type('#id', 'admin@smartcoaching.local'); await v.type('#pw', 'Admin12345'); await v.click('button[type=submit]');
+  await p.waitForURL('**/platform', { timeout: 20000 }); await sleep(1200);
+  await v.say('The platform overview shows every center and how many are waiting.', 3400);
+  await v.menu('Centers');
+  await v.say('Newest centers come first. Ours is marked "pending".', 3000);
+  await v.click(p.getByText(`Video Academy ${rnd}`).first());
+  await v.say('The detail page shows the owner, plan and usage. Approve lets the owner sign in.', 3800);
+  await v.click(p.getByRole('button', { name: 'Approve' }).first());
+  await v.say('Every important action asks first, in the app’s own box — never a browser pop-up.', 3200);
+  await v.click(p.locator('[data-dialog="confirm"]').first());
+  await v.has('Active', 6000); await sleep(1500);
+  await v.say('Approved. The owner can sign in now.', 2600);
+
+  await v.card('The owner’s first sign-in', '', 2200);
+  await adminLogin(v, phone, { slug });
+  await v.say('The owner lands on the center dashboard: students, teachers, batches, today’s classes and money.', 4800);
+}, {});
+await b.close();
+const fs = await import('node:fs'); fs.writeFileSync(process.env.VIDEO_OUT + '/../.created.json', JSON.stringify(created));

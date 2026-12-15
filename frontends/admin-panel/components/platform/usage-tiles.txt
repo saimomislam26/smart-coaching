@@ -1,0 +1,14 @@
+          <Section title={a.sec.usage}>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+              <Tile label={a.kpi.students} value={compact(n('students'))} sub={fill(a.kpi.studentsSub, n('avg_students'))} />
+              <Tile label={a.kpi.teachers} value={compact(n('teachers'))} />
+              <Tile label={a.kpi.batches} value={compact(n('batches'))} />
+              <Tile label={a.kpi.classes} value={compact(n('classes_30d'))} />
+              <Tile label={a.kpi.attendance} value={k.attendance_rate_30d === null || k.attendance_rate_30d === undefined ? '—' : `${k.attendance_rate_30d}%`} sub={fill(a.kpi.attendanceSub, compact(n('attendance_marked_30d')))} />
+            </div>
+            <div className="mt-3">
+              <ChartCard title={c.topCenters} sub={c.topSub} tableLabel={a.table} chartLabel={a.chart} table={{ head: [c.center, c.plan, c.unitStudents], rows: data.tops.by_students.map((r) => [r.name, r.plan, r.students]) }}>
+                <HBars rows={data.tops.by_students.map((r) => ({ label: r.name, value: r.students, note: `${r.plan} · ${r.teachers}/${r.batches}` }))} unit={c.unitStudents} color="var(--v1)" />
+              </ChartCard>
+            </div>
+          </Section>

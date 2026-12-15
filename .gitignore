@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+logs/
+*.tsbuildinfo
+coverage/
+.env.*
+!.env.example
+*.env
+.next/
+docs/user-guide/videos/

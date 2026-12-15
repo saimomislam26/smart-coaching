@@ -1,0 +1,10 @@
+# M6-12 Partial refunds
+
+- Money returned (kind `refund`) on a payment can now carry an amount. Less than what is left → the payment is marked **partially refunded** and keeps its receipt; the invoice owes that amount again (paid total goes down, installments are emptied newest first); a refund record and an audit line (`fees.payment.refunded`, `partial: true`) are written, and the family gets the usual "money returned" message.
+- Several partial refunds are fine. Never more than is left (`REFUND_EXCEEDS_PAID`). The last one, or one with no amount, returns the rest and the payment becomes **refunded**. "Entered by mistake" stays whole and is refused once part was returned.
+- Ledger: each part is its own pair of entries (receivable debit, cash/bank/wallet credit), so totals still balance; the old whole-payment reversal is unchanged.
+- Money reports (month collected, monthly bars, by method, collections total) count payment minus returned; the collections list shows a "refunded" column. Combined (group) refunds without an amount also return what is left of a partly refunded part.
+- Migration 0010 (`payments.refunded_total`); `reverse` in `payments.service.ts`; admin page: the Money returned box asks "Amount to return" (filled with what is left); web-app shows "Partly returned". Tests: 2 in `test/collect.test.ts`; browser: `scripts/e2e/partrefund.mjs` (found and fixed an amount-pattern bug).
+- API docs: "Take back an accepted payment" updated (`amount`, `REFUND_EXCEEDS_PAID`).
+- Money goes back by hand for now: the Money returned box has a "Returned by" choice (cash, bKash, Nagad, Rocket); the refund record keeps it and the ledger credits cash or the mobile-wallet account. The online gateway is not a way back (owner decision: SSLCommerz is only for a center or an individual teacher paying the platform). Without a choice the way the money came is used, else cash. Test: "how money is given back".
+- Not yet: partial refund of a combined payment as one amount, refund approval by a second person. Individual teachers paying the platform online: no such account type exists yet (only centers sign up and pay).

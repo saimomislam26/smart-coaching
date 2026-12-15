@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+
+/* ---------- Design tokens (single source of truth) ---------- */
+:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #f4f4f2;
+  --border: #e7e5e4;
+  --fg: #1c1917;
+  --fg-muted: #6b6761;
+  --accent: #4f46e5;
+  --accent-fg: #ffffff;
+  --accent-soft: #eef0ff;
+  --success: #15803d;
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --ring: #4f46e5;
+}
+:root[data-theme='dark'] {
+  --bg: #0c0a09;
+  --surface: #151311;
+  --surface-2: #1c1917;
+  --border: #292524;
+  --fg: #f5f5f4;
+  --fg-muted: #a8a29e;
+  --accent: #818cf8;
+  --accent-fg: #0c0a09;
+  --accent-soft: #1e1b3a;
+  --success: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --ring: #818cf8;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter), var(--font-bengali), system-ui, sans-serif;
+  --radius-card: 14px;
+}
+
+html { color-scheme: light; }
+html[data-theme='dark'] { color-scheme: dark; }
+html[lang='bn'] body { font-family: var(--font-bengali), var(--font-inter), system-ui, sans-serif; line-height: 1.7; }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--accent-soft); }
+
+/* Subtle ambient grid used behind the hero */
+.bg-grid {
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 0%, #000 30%, transparent 75%);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } * { scroll-behavior: auto !important; } }

@@ -1,0 +1,32 @@
+name: CI
+on:
+  pull_request:
+  push: { branches: [main] }
+jobs:
+  service:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gateway, db: false }
+          - { name: auth,    db: true,  port: 5441, isolation: true }
+          - { name: core,    db: true,  port: 5442, isolation: true }
+          - { name: billing, db: true,  port: 5443 }
+          - { name: notify,  db: true,  port: 5444 }
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: services/${{ matrix.name }} } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 12.16.1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: services/${{ matrix.name }}/pnpm-lock.yaml }
+      - name: Start this service's own database
+        if: matrix.db
+        run: docker compose up -d db && until docker compose exec -T db pg_isready -U postgres; do sleep 2; done
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Tenant-isolation suite (fails the build on any cross-center leak)
+        if: matrix.isolation
+        run: pnpm test:isolation
+      - run: pnpm test

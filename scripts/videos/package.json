@@ -1,0 +1,1 @@
+{"name":"sc-videos","private":true,"type":"module","description":"Feature videos with on-screen subtitles (Playwright). See docs/user-guide/README.md","devDependencies":{"playwright-core":"^1.50.0"}}

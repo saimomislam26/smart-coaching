@@ -1,0 +1,18 @@
+<!-- Paste this into your EmailJS template (Email Templates → Create → Code editor / HTML).
+     In the template SETTINGS use:   To Email: {{to_email}}    Subject: {{subject}}    From Name: {{app_name}}
+     Variables the service fills in: to_email, to_name, subject, headline, message, code, code_label, action_url, action_label, footer, app_name
+     EmailJS has no "if" blocks: a missing code/link is sent as an empty string, so the code box and the button simply stay empty. -->
+<div style="font-family:Arial,Helvetica,sans-serif;background:#f4f4f2;padding:24px">
+  <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e7e5e4;border-radius:14px;padding:28px">
+    <p style="margin:0 0 4px;font-size:13px;color:#6b6761">{{app_name}}</p>
+    <h2 style="margin:0 0 16px;font-size:22px;color:#1c1917">{{headline}}</h2>
+    <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#1c1917">{{message}}</p>
+
+    <p style="margin:0 0 6px;font-size:13px;color:#6b6761">{{code_label}}</p>
+    <p style="margin:0 0 24px;font-size:32px;letter-spacing:8px;font-weight:700;color:#4f46e5">{{code}}</p>
+
+    <p style="margin:0 0 24px"><a href="{{action_url}}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:14px">{{action_label}}</a></p>
+
+    <p style="margin:0;font-size:12px;line-height:1.5;color:#6b6761">{{footer}}</p>
+  </div>
+</div>
