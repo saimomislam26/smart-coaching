@@ -34,6 +34,14 @@ function readCookie(req: Request, name: string): string | undefined {
   }
 }
 
+/** SameSite policy. Same-site setups (local, one domain) keep 'lax'. When the websites and the API live on different
+ * domains (Netlify/Vercel + Render) set COOKIE_SAMESITE=none: the cookie then must be Secure (HTTPS). */
+function cookieSite(): { sameSite: 'lax' | 'strict' | 'none'; secure: boolean } {
+  const v = (process.env.COOKIE_SAMESITE ?? 'lax').toLowerCase();
+  const sameSite = v === 'none' || v === 'strict' ? v : 'lax';
+  return { sameSite, secure: sameSite === 'none' || process.env.NODE_ENV === 'production' };
+}
+
 @Controller()
 export class IdentityController {
   constructor(@Inject(IdentityService) private svc: IdentityService, @Inject(TOKENS) private tokens: TokenService) {}
@@ -41,7 +49,7 @@ export class IdentityController {
   private send(req: Request, res: Response, pair: Awaited<ReturnType<IdentityService['switchCenter']>> | Awaited<ReturnType<IdentityService['login']>>, includeRefresh?: boolean) {
     if ('choose_center' in pair) return pair;                      // nothing is opened yet: no cookie, no tokens
     res.cookie(cookieOf(req), pair.refresh_token, {
-      httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production',
+      httpOnly: true, ...cookieSite(),
       path: process.env.COOKIE_PATH ?? '/', maxAge: THIRTY_DAYS,
     });
     const { refresh_token, ...rest } = pair;
@@ -73,13 +81,13 @@ export class IdentityController {
   @Post('auth/logout') @HttpCode(204)
   async logout(@CurrentUser() u: JwtClaims, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.svc.logout(u);
-    res.clearCookie(cookieOf(req), { path: process.env.COOKIE_PATH ?? '/' });
+    res.clearCookie(cookieOf(req), { path: process.env.COOKIE_PATH ?? '/', ...cookieSite() });
   }
 
   @Post('auth/logout-all') @HttpCode(204)
   async logoutAll(@CurrentUser() u: JwtClaims, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.svc.logoutAll(u);
-    res.clearCookie(cookieOf(req), { path: process.env.COOKIE_PATH ?? '/' });
+    res.clearCookie(cookieOf(req), { path: process.env.COOKIE_PATH ?? '/', ...cookieSite() });
   }
 
   @Get('auth/me')

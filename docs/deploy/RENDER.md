@@ -75,6 +75,7 @@ Legend: **S** = copy from `prod-secrets.env` · **N** = Neon string · **U** = U
 | `SEED_PLATFORM_ADMIN_EMAIL` | `<your admin email>` |
 | `SEED_PLATFORM_ADMIN_PASSWORD` | `<a strong password>` |
 | `SEED_DEMO_DATA` | `true` for a client demo, otherwise leave out (must match Core) |
+| `COOKIE_SAMESITE` | `none` (**required** when the websites are on netlify.app/vercel.app and the API on onrender.com, otherwise login bounces back to the login page with "Missing refresh token") |
 | `LOG_LEVEL` | `info` |
 
 ### 3.2 Core (`sc-core`)

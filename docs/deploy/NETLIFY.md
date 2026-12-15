@@ -62,6 +62,7 @@ Same steps, with Base directory `frontends/web-app` and:
 
 | Symptom | Cause |
 |---|---|
+| Login works, then bounces to the login page; refresh returns "Missing refresh token" | auth `COOKIE_SAMESITE=none` not set (cross-site cookie dropped); also needs HTTPS and a browser that allows cross-site cookies |
 | Login says network error / CORS in the browser console | gateway `CORS_ORIGINS` missing or has a trailing slash |
 | Pages call `localhost` | `NEXT_PUBLIC_API_BASE_URL` / `NEXT_PUBLIC_ADMIN_URL` not set before the build — set it and redeploy with cleared cache |
 | Build fails | open the deploy log; the first error line is usually a missing variable or a Node version (set `NODE_VERSION=22`) |
