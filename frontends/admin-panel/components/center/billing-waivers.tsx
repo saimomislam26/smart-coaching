@@ -5,6 +5,7 @@ import { apiFetch } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ask } from '@/components/ui/dialog';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 type Act = (fn: () => Promise<string>) => Promise<boolean>;
@@ -27,7 +28,7 @@ export function Waivers({ text, act, busy, fail }: { text: C; act: Act; busy: bo
     const a = await ask({ title: w.reject, message: `${r.student_name} · ${r.invoice_no}`, confirm: w.reject, danger: true, fields: [{ name: 'reason', label: w.why, minLength: 3, maxLength: 300 }] });
     if (a) await decide(async () => { await apiFetch(`/billing/waiver-requests/${r.id}/reject`, { method: 'POST', body: { reason: a.reason } }); return w.rejected; });
   }
-  if (!rows) return <p className="mt-4 text-sm text-muted">{text.common.loading}</p>;
+  if (!rows) return <SkeletonBlock label={text.common.loading} rows={4} className="mt-4" />;
   return (
     <div className="mt-4 grid gap-3">
       <p className="text-sm text-muted">{w.hint}</p>

@@ -19,6 +19,7 @@ import { Waivers } from './billing-waivers';
 import { PricePreview } from './billing-preview';
 import { PayMany } from './billing-grouppay';
 import { printInvoice, type InvoiceDetail } from '@/lib/print-invoice';
+import { SkeletonBlock, SkeletonRows } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 // 'online' (own SSLCommerz account) is built but hidden for now: add it back here to show the tab
@@ -256,7 +257,7 @@ export function BillingPage({ text, locale }: { text: C; locale: string }) {
                   );
                 })}
                 {invoices && invoices.length === 0 && <tr><td colSpan={6} className="px-5 py-10 text-center text-muted">{b.noInvoices}</td></tr>}
-                {!invoices && !error && <tr><td colSpan={6} className="px-5 py-10 text-center text-muted">{text.common.loading}</td></tr>}
+                {!invoices && !error && <SkeletonRows label={text.common.loading} />}
               </tbody>
             </table>
           </Card>
@@ -359,7 +360,7 @@ export function BillingPage({ text, locale }: { text: C; locale: string }) {
       {tab === 'discounts' && <><Discounts text={text} act={act} busy={busy} fail={fail} /><PricePreview text={text} onError={setError} /></>}
       {tab === 'auto' && <Automatic text={text} act={act} busy={busy} fail={fail} />}
 
-      {tab === 'accounts' && !accounts && !error && <Card className="mt-4 text-sm text-muted">{text.common.loading}</Card>}
+      {tab === 'accounts' && !accounts && !error && <SkeletonBlock label={text.common.loading} className="mt-4" />}
       {tab === 'accounts' && accounts && (
         <Card className="mt-4">
           <p className="text-sm text-muted">{b.accountsHint}</p>

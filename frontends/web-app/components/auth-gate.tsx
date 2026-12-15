@@ -1,5 +1,6 @@
 'use client';
 import { Icon } from './ui/icon';
+import { SkeletonPage } from './ui/skeleton';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { logout, restoreSession, type SessionUser } from '@/lib/auth-client';
@@ -20,7 +21,7 @@ export function AuthGate({ allow, signOutLabel, loadingLabel, children }: { allo
     return () => { alive = false; };
   }, [router, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!user) return <p className="py-10 text-sm text-muted" aria-live="polite">{loadingLabel}</p>;
+  if (!user) return <SkeletonPage label={loadingLabel} />;
   return (
     <>
       <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm">

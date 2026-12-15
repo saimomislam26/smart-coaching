@@ -1,5 +1,6 @@
 'use client';
 import { Icon } from './ui/icon';
+import { SkeletonPage } from './ui/skeleton';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { logout, restoreSession, type SessionUser } from '@/lib/auth-client';
@@ -20,7 +21,7 @@ export function AuthGate({ allow, loadingLabel, children, lapsedView }: { allow:
     return () => { alive = false; };
   }, [router, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!ok) return <p className="p-6 text-sm text-muted" aria-live="polite">{loadingLabel}</p>;
+  if (!ok) return <SkeletonPage label={loadingLabel} />;
   if (lapsed && lapsedView) return <>{lapsedView}</>;      // plan ended: the owner's session can only renew
   return <>{children}</>;
 }

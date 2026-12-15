@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { apiFetch } from '@/lib/auth-client';
+import { SkeletonPage } from '@/components/ui/skeleton';
 import { strongPassword } from '@/lib/validate';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -96,7 +97,7 @@ export function Overview() {
       apiFetch<{ total_due: string }>('/billing/me/fees?limit=1').then((r) => setDue(r.total_due)).catch(() => undefined);
     }
   }, [kind]);
-  if (!me) return <p className="text-sm text-muted" aria-live="polite">{pn.loading}</p>;
+  if (!me) return <SkeletonPage label={pn.loading} />;
   const live = (week ?? []).filter((c) => c.status !== 'cancelled'); const today = dhakaDay(0);
   const todays = live.filter((c) => c.date === today); const next = live[0] ?? null;
   const batchNames = kind === 'student' ? (mine?.enrollments.filter((e) => e.status === 'approved').map((e) => e.batch_name) ?? []) : [...new Set(live.map((c) => c.batch_name))];

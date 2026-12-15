@@ -12,6 +12,7 @@ import { TeacherAttendance } from './teacher-attendance';
 import { downloadXlsx, printTable, type Cell } from '@/lib/export';
 import { enqueue, flush, queued } from '@/lib/offline-queue';
 import { Icon, IconChip, type IconName } from '@/components/ui/icon';
+import { SkeletonBlock } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 const STATUSES = ['present', 'late', 'absent', 'excused', 'left_early'] as const;
@@ -51,7 +52,7 @@ export function AttendanceSheet({ text, sessionId }: { text: C; sessionId: strin
     try { await apiFetch('/attendance/corrections', { method: 'POST', body: { session_id: sessionId, student_id: ask.id, requested_status: ask.status, reason: ask.reason } }); setOk(a.correctionSent); setAsk(null); }
     catch (e) { setError(errorText(text.errors, e)); } finally { setBusy(false); }
   }
-  if (!r) return <div className="mt-4 text-sm text-muted">{error ? <Alert>{error}</Alert> : text.common.loading}</div>;
+  if (!r) return <div className="mt-4">{error ? <Alert>{error}</Alert> : <SkeletonBlock label={text.common.loading} rows={4} />}</div>;
   const c = r.counts; const open = c.total - c.marked;
   return (
     <section className="mt-5 border-t border-line pt-4" aria-label={a.sheet}>

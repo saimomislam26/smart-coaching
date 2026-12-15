@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { errorText, input, type Paged } from './common';
 import { Icon, IconChip } from '@/components/ui/icon';
+import { SkeletonItem } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 interface Named { id: string; name: string; code?: string | null }
@@ -69,7 +70,7 @@ function NamedList({ text, path, title, hint, nameLabel, withCode }: { text: C; 
           )
         ))}
         {rows && rows.length === 0 && <li className="empty-note w-full">{text.common.none}</li>}
-        {!rows && <li className="py-4 text-muted">{text.common.loading}</li>}
+        {!rows && <SkeletonItem label={text.common.loading} />}
       </ul>
     </Card>
   );
@@ -129,7 +130,7 @@ function Classes({ text }: { text: C }) {
             </li>
           ))}
           {rows && rows.length === 0 && <li className="empty-note">{text.common.none}</li>}
-          {!rows && <li className="py-4 text-muted">{text.common.loading}</li>}
+          {!rows && <SkeletonItem label={text.common.loading} />}
         </ul>
 
       {open && (
@@ -192,7 +193,7 @@ function Rooms({ text }: { text: C }) {
           </li>
         ))}
         {rows && rows.length === 0 && <li className="empty-note">{text.common.none}</li>}
-        {!rows && <li className="py-4 text-muted">{text.common.loading}</li>}
+        {!rows && <SkeletonItem label={text.common.loading} />}
       </ul>
     </Card>
   );

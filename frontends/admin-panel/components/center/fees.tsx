@@ -10,6 +10,7 @@ import { IconChip } from '@/components/ui/icon';
 import { errorText, input, type Paged } from './common';
 import { Pager } from '@/components/ui/pager';
 import { PickSelect } from './pick-select';
+import { SkeletonRows } from '../ui/skeleton';
 
 type C = typeof import('@/lib/i18n').dictionaries.en.c;
 const MODELS = ['monthly', 'batch_monthly', 'subject_monthly', 'per_class', 'one_time', 'installment', 'admission', 'registration', 'exam', 'material', 'custom', 'free'];
@@ -178,7 +179,7 @@ export function FeesPage({ text }: { text: C }) {
               </tr>
             ))}
             {rows && rows.length === 0 && <tr><td className="px-5 py-10 text-center text-muted">{f.empty}</td></tr>}
-            {!rows && !error && <tr><td className="px-5 py-10 text-center text-muted">{text.common.loading}</td></tr>}
+            {!rows && !error && <SkeletonRows label={text.common.loading} />}
           </tbody>
         </table>
       </Card>

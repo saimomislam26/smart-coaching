@@ -62,7 +62,7 @@ export function PickSelect({ id, label, path, value, onChange, empty, searchLabe
               className={`cursor-pointer px-3 py-2 ${i === active ? 'bg-accent/10' : ''} ${x.id === value ? 'font-medium text-accent' : ''}`}>{x.name}</li>
           ))}
           {!loading && shown.length === 0 && <li className="px-3 py-2 text-muted">{bn ? 'কোনো মিল নেই।' : 'No match.'}</li>}
-          {loading && shown.length === 0 && <li className="px-3 py-2 text-muted">…</li>}
+          {loading && shown.length === 0 && <li className="px-3 py-2" aria-busy="true"><div className="skeleton h-5" /></li>}
         </ul>
       )}
       <select id={id} aria-label={label} tabIndex={-1} aria-hidden className="sr-only" value={value} onChange={(e) => { const it = shown.find((x) => x.id === e.target.value) ?? null; choose(it); }}>
