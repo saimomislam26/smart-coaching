@@ -1,0 +1,8 @@
+# Netlify settings (base directory in the Netlify UI = frontends/admin-panel).
+# Paths here are relative to that base directory.
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
